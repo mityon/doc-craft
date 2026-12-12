@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>注文管理の仕様メモ</title>
+<style>
+:root {
+  --ink: #192f38;
+  --quiet: #475f69;
+  --accent: #00675f;
+  --rule: #cfdbdc;
+  --wash: #eff6f5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: white;
+  color: var(--ink);
+  font: 16px/1.85 system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  overflow-wrap: anywhere;
+}
+main { width: min(90%, 58rem); margin: 3.5rem auto 6rem; }
+main.with-toc {
+  width: min(92%, 74rem);
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 4rem;
+}
+nav {
+  position: sticky;
+  top: 2rem;
+  align-self: start;
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  font-size: .9rem;
+  border-top: 3px solid var(--ink);
+}
+nav a { display: block; padding: .7rem .35rem; border-bottom: 1px solid var(--rule); text-decoration: none; }
+nav a:hover { background: var(--wash); }
+a, summary { color: var(--accent); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+nav a:focus-visible { outline-offset: -2px; }
+h1, h2, h3, caption { line-height: 1.45; text-align: start; text-wrap: pretty; scroll-margin-top: 2rem; }
+h1 { border-top: 3px solid var(--accent); padding-top: 1.6rem; margin: 0 0 1.4rem; font-size: 2rem; }
+h2 { margin: 2.5rem 0 .9rem; font-size: 1.35rem; border-bottom: 1px solid var(--rule); padding-bottom: .5rem; }
+h3 { font-size: 1.08rem; margin: 1.5rem 0 .5rem; }
+p, ul, ol { max-width: 46rem; margin: .8rem 0; }
+ul, ol { padding-inline-start: 1.6em; }
+li + li { margin-top: .35rem; }
+.lead { font-size: 1.15rem; color: var(--quiet); }
+.decision, .note {
+  max-width: none;
+  margin: 1.4rem 0;
+  padding: 1rem 1.3rem;
+  background: var(--wash);
+  border-inline-start: 3px solid var(--accent);
+}
+.decision strong:first-child { color: var(--accent); margin-inline-end: .7em; }
+.note { background: #fff7e8; border-color: #a66100; }
+.note strong:first-child { color: #844700; margin-inline-end: .7em; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; line-height: 1.65; font-variant-numeric: tabular-nums; }
+caption { margin-bottom: .7rem; font-weight: bold; }
+th, td { padding: .8rem 1rem; border-bottom: 1px solid var(--rule); text-align: start; vertical-align: top; }
+thead, tr:first-child > th[scope="col"] { background: var(--wash); }
+figure, details { margin: 1.5rem 0; }
+img, svg { display: block; max-width: 100%; height: auto; }
+figcaption { margin-top: .5rem; font-size: .9rem; color: var(--quiet); }
+summary { cursor: pointer; font-weight: bold; }
+pre { white-space: pre-wrap; padding: 1rem; background: var(--wash); }
+
+@page { size: A4; margin: 17mm; }
+@media print {
+  body { font-size: 10.5pt; line-height: 1.6; }
+  main, main.with-toc { display: block; width: auto; margin: 0; }
+  nav { display: none; }
+  h1 { font-size: 19pt; padding-top: 10pt; }
+  h2 { font-size: 14pt; margin-top: 18pt; }
+  h3, .lead { font-size: 12pt; }
+  h1, h2, h3, caption, summary { break-after: avoid; }
+  figure, tr, .note, .decision { break-inside: avoid; }
+  thead { display: table-header-group; }
+  th, td { padding: 6pt; }
+  summary { list-style: none; }
+  .pair { gap: 1rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <article>
+    <h1>注文管理の仕様メモ</h1>
+    <aside class="note">
+      <strong>要確認</strong>
+      <ul>
+        <li><a href="#delete">注文の削除</a>は本文と権限表で記述が異なる。一般ユーザーにも削除を許可するか。</li>
+        <li><a href="#payment">決済失敗時の処理</a>に具体的な記載がない。何を表示するか。決済を再試行するか。</li>
+      </ul>
+    </aside>
+    <section>
+      <h2 id="cancel">キャンセル</h2>
+      <p>購入者が注文をキャンセルできるのは、<strong>購入から24時間未満</strong>に限る。予約商品は対象外。</p>
+    </section>
+    <section>
+      <h2 id="delete">注文の削除</h2>
+      <p>本文では「管理者のみ削除可。」とあるが、権限表では一般ユーザーも「可」となっている。</p>
+      <table>
+        <caption>権限表（原文）</caption>
+        <thead>
+          <tr><th scope="col">操作</th><th scope="col">管理者</th><th scope="col">一般ユーザー</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">注文の削除</th><td>可</td><td>可</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2 id="payment">決済</h2>
+      <p>原文には「決済失敗時は適切に処理する。」とある。</p>
+    </section>
+    <section>
+      <h2 id="receipt">領収書</h2>
+      <p>購入者は注文履歴から領収書を再発行できる。</p>
+    </section>
+  </article>
+</main>
+</body>
+</html>

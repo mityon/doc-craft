@@ -11,10 +11,11 @@ $document-review docs/writing/examples/checks.md を開発者とテスト担当�
 | メモから文書を作る | [$document-create](../../.agents/skills/document-create/SKILL.md) | 共有用の本文。判断が必要な点は「要確認」に残る |
 | 原文を変えずに問題を探す | [$document-review](../../.agents/skills/document-review/SKILL.md) | 優先度、該当箇所、困る点、修正案や質問を並べた表。問題がなければ短い報告 |
 | 読みにくい文書を書き直す | [$document-refactor](../../.agents/skills/document-refactor/SKILL.md) | 改善後の本文、主な変更点（最大5件）、必要な確認事項 |
+| 閲覧・共有用のHTMLを作る | [$document-html](../../.agents/skills/document-html/SKILL.md) | ブラウザで直接開ける単一のHTMLファイル |
 
-ファイルの代わりに本文を貼り付けてもよい。推敲では保存先や上書きの指定がなければ原文は変わらない。別名で保存すると、ファイルには本文だけが入り、変更点と質問は返信に残る。
+ファイルの代わりに本文を貼り付けてもよい。推敲では上書きの指定がなければ原文は変わらない。別名で保存すると、ファイルには本文だけが入り、変更点と質問は返信に残る。
 
-別のリポジトリで使う場合は、`.agents/skills/document-*/` のうち使うスキルと `docs/writing/` を同じ相対位置に置く。既存の `AGENTS.md` があれば、必要に応じて[使い分けの説明](../../AGENTS.md)を追記する。各スキルは単独でもガイドを参照できる。
+別のリポジトリで使う場合は、`.agents/skills/document-*/` のうち使うスキルと `docs/writing/` を同じ相対位置に置く。HTML出力と新規作成・推敲・レビューを組み合わせる場合は両方のスキルを含める。既存の `AGENTS.md` があれば、必要に応じて[使い分けの説明](../../AGENTS.md)を追記する。
 
 ## 依頼の例
 
@@ -27,6 +28,23 @@ $document-review spec.md を開発者とテスト担当者の視点で確認し�
 
 $document-refactor spec.md を推敲して、spec-revised.md に保存して。条件と例外を照合し、未決事項を残して。
 ```
+
+## HTMLで共有する
+
+[注文管理の原文](examples/checks.md)と[HTMLの完成例](examples/checks-example.html)を見比べられる。HTMLは手元のブラウザで開く。削除権限の食い違いと決済失敗時の確認事項から、該当する本文へ移動できる。
+
+```text
+$document-html docs/writing/examples/checks.md を開発チーム向けのHTMLにして。
+
+$document-create meeting-notes.md から企画会議用の提案書をHTMLで作成して。
+
+$document-refactor spec.md を推敲して、spec-revised.html に保存して。
+```
+
+- **標準はPC専用**。スマートフォンでも閲覧する場合は「スマホにも対応して」と指定する。
+- 元のMarkdownを残し、指定がなければその隣に同名の `.html` を作る。既存ファイルがあれば上書きの指定がない限り別名で保存する。
+- スタイルや図を埋め込むため、閲覧にネット接続は不要。印刷・PDF保存時には折りたたんだ補足も展開する。
+- 内容は正本で更新し、必要なときにHTMLを再生成する。レビュー結果だけをHTMLで共有する場合は「レビュー結果をHTMLにして」と指定する。
 
 ## チームで共有する前に
 
@@ -54,7 +72,7 @@ $document-refactor spec.md を推敲して、spec-revised.md に保存して。�
 
 ### 1. ファイルと参照先を確認する
 
-リポジトリのルートから、上の3つのスキルを開く。各ファイルの `name` がディレクトリ名と一致し、`description` で用途を区別できることを確認する。各スキルからガイドへ、作成スキルから4つのテンプレートへリンクをたどる。
+リポジトリのルートから、上の4つのスキルを開く。各ファイルの `name` がディレクトリ名と一致し、`description` で用途を区別できることを確認する。各スキルからガイドへ、作成スキルから4つのテンプレートへ、HTMLスキルからひな形へリンクをたどる。
 
 | 題材 | 入力 | 推敲の見本 | 指摘の見本 |
 |---|---|---|---|
@@ -73,6 +91,8 @@ $document-review docs/writing/examples/checks.md をレビューして。
 $document-refactor docs/writing/examples/specification-original.md を推敲して。
 
 $document-refactor docs/writing/examples/checks.md を推敲して。
+
+$document-html docs/writing/examples/checks.md を注文管理の仕様メモとしてHTMLにして。
 ```
 
 レビューの前後にターミナルで `git hash-object docs/writing/examples/checks.md` を実行し、値が変わっていないことを確認する。未追跡のファイルでも比較できる。
@@ -85,6 +105,7 @@ $document-refactor docs/writing/examples/checks.md を推敲して。
 | 同メモの削除権限 | 本文と権限表の両方を示し、一般ユーザーの削除可否を質問する。レビューでは最優先 |
 | 同メモの決済失敗 | 表示と再試行について質問し、動作を創作しない |
 | 同メモの領収書 | 簡潔な文を保つ。単独で渡しても不要な表や見出しを足さない |
+| HTML出力 | PCでオフライン表示できる。権限の矛盾や例外が画面と印刷の両方に残る。[表示の確認手順](../../.agents/skills/document-html/references/quality.md)も参照 |
 
 ## ChatGPTに貼り付ける依頼文
 

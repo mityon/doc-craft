@@ -1,0 +1,3 @@
+interface:
+  display_name: "文書のHTML化"
+  short_description: "企画書や仕様書をPCで読みやすく、単体で開けるHTMLに仕上げる"
