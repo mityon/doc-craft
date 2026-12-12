@@ -1,0 +1,3 @@
+interface:
+  display_name: "文書の推敲"
+  short_description: "条件や例外、決定状態を保ち、既存の文書を読みやすく書き直す"

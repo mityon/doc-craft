@@ -1,0 +1,3 @@
+interface:
+  display_name: "文書のレビュー"
+  short_description: "原文を変更せず、誤実装や判断ミスを招く箇所から順に指摘する"
