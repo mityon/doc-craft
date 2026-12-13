@@ -19,12 +19,12 @@ body {
   font: 16px/1.85 system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
   overflow-wrap: anywhere;
 }
-main { width: min(90%, 58rem); margin: 3.5rem auto 6rem; }
+main { width: min(92%, 68rem); margin: 2.5rem auto 5rem; }
 main.with-toc {
-  width: min(92%, 74rem);
+  width: min(94%, 84rem);
   display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: 4rem;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: clamp(2rem, 3.5vw, 3.5rem);
 }
 nav {
   position: sticky;
@@ -35,8 +35,24 @@ nav {
   font-size: .9rem;
   border-top: 3px solid var(--ink);
 }
-nav a { display: block; padding: .7rem .35rem; border-bottom: 1px solid var(--rule); text-decoration: none; }
+nav p { margin: .7rem .6rem .3rem; font-weight: 700; }
+nav a {
+  display: block;
+  padding: .55rem .6rem;
+  border-bottom: 1px solid var(--rule);
+  border-inline-start: 3px solid transparent;
+  line-height: 1.55;
+  text-wrap: balance;
+  text-decoration: none;
+}
+nav .sub { padding-inline-start: 1.6rem; font-size: .95em; }
 nav a:hover { background: var(--wash); }
+nav a[aria-current="location"] {
+  background: var(--wash);
+  border-inline-start-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
 a, summary { color: var(--accent); text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 nav a:focus-visible { outline-offset: -2px; }
@@ -44,12 +60,18 @@ h1, h2, h3, caption { line-height: 1.45; text-align: start; text-wrap: pretty; s
 h1 { border-top: 3px solid var(--accent); padding-top: 1.6rem; margin: 0 0 1.4rem; font-size: 2rem; }
 h2 { margin: 2.5rem 0 .9rem; font-size: 1.35rem; border-bottom: 1px solid var(--rule); padding-bottom: .5rem; }
 h3 { font-size: 1.08rem; margin: 1.5rem 0 .5rem; }
-p, ul, ol { max-width: 46rem; margin: .8rem 0; }
+p, ul, ol { max-width: 46em; margin: .8rem 0; }
+p, li, th, td { line-break: strict; text-wrap: pretty; }
 ul, ol { padding-inline-start: 1.6em; }
 li + li { margin-top: .35rem; }
-.lead { font-size: 1.15rem; color: var(--quiet); }
+.lead { font-size: 1.15rem; color: var(--quiet); text-wrap: balance; }
+.key-point {
+  margin-block: 1.25rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--accent);
+}
 .decision, .note {
-  max-width: none;
+  max-width: 50em;
   margin: 1.4rem 0;
   padding: 1rem 1.3rem;
   background: var(--wash);
@@ -62,28 +84,17 @@ li + li { margin-top: .35rem; }
 table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; line-height: 1.65; font-variant-numeric: tabular-nums; }
 caption { margin-bottom: .7rem; font-weight: bold; }
 th, td { padding: .8rem 1rem; border-bottom: 1px solid var(--rule); text-align: start; vertical-align: top; }
+th { text-wrap: balance; }
+tbody th { font-weight: 600; }
+tbody tr:hover { background: var(--wash); }
+.number { text-align: end; }
+.nowrap { white-space: nowrap; }
 thead, tr:first-child > th[scope="col"] { background: var(--wash); }
 figure, details { margin: 1.5rem 0; }
 img, svg { display: block; max-width: 100%; height: auto; }
 figcaption { margin-top: .5rem; font-size: .9rem; color: var(--quiet); }
 summary { cursor: pointer; font-weight: bold; }
 pre { white-space: pre-wrap; padding: 1rem; background: var(--wash); }
-
-@page { size: A4; margin: 17mm; }
-@media print {
-  body { font-size: 10.5pt; line-height: 1.6; }
-  main, main.with-toc { display: block; width: auto; margin: 0; }
-  nav { display: none; }
-  h1 { font-size: 19pt; padding-top: 10pt; }
-  h2 { font-size: 14pt; margin-top: 18pt; }
-  h3, .lead { font-size: 12pt; }
-  h1, h2, h3, caption, summary { break-after: avoid; }
-  figure, tr, .note, .decision { break-inside: avoid; }
-  thead { display: table-header-group; }
-  th, td { padding: 6pt; }
-  summary { list-style: none; }
-  .pair { gap: 1rem; }
-}
 </style>
 </head>
 <body>
@@ -94,18 +105,44 @@ pre { white-space: pre-wrap; padding: 1rem; background: var(--wash); }
   </article>
 </main>
 <script>
-  // 印刷時だけ、閉じていた補足も開く。
-  const collapsed = new Set();
-  window.addEventListener("beforeprint", () => {
-    for (const item of document.querySelectorAll("details:not([open])")) {
-      collapsed.add(item);
-      item.open = true;
+// 目次がある場合だけ残す。リンクの移動とフォーカスはブラウザに任せる。
+(() => {
+  const nav = document.querySelector("main.with-toc > nav");
+  if (!nav) return;
+  const entries = Array.from(nav.querySelectorAll('a[href^="#"]'), link => ({
+    link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))
+  })).filter(entry => entry.heading);
+  let current;
+  function update() {
+    const bottom = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    let active;
+    for (const { link, heading } of entries) {
+      if (!heading.getClientRects().length) continue;
+      const top = heading.getBoundingClientRect().top;
+      // 末尾では、リンク先を画面上端までスクロールできないことがある。
+      if (bottom && heading.matches(":target") && top >= 0 && top < innerHeight) {
+        active = link;
+        break;
+      }
+      if (bottom || top <= 48) active = link;
     }
-  });
-  window.addEventListener("afterprint", () => {
-    for (const item of collapsed) item.open = false;
-    collapsed.clear();
-  });
+    if (current === active) return;
+    current?.removeAttribute("aria-current");
+    current = active;
+    if (!current) return;
+    current.setAttribute("aria-current", "location");
+    if (nav.matches(":focus-within, :hover")) return;
+    const item = current.getBoundingClientRect();
+    const box = nav.getBoundingClientRect();
+    if (item.top < box.top) nav.scrollTop += item.top - box.top;
+    if (item.bottom > box.bottom) nav.scrollTop += item.bottom - box.bottom;
+  }
+  for (const event of ["scroll", "resize", "hashchange", "pageshow"]) {
+    window.addEventListener(event, update);
+  }
+  document.addEventListener("toggle", update, true);
+  update();
+})();
 </script>
 </body>
 </html>
